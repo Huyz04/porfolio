@@ -1,0 +1,18 @@
+# Chế độ nhiều khách (subdomain + tên miền riêng), dùng sau này. Cần DNS Cloudflare.
+#   docker compose -f docker-compose.yml -f docker-compose.multi.yml up -d --build
+services:
+  caddy:
+    image: introduce-caddy
+    build:
+      context: ./deploy
+      dockerfile: caddy.Dockerfile
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:?chưa đặt ACME_EMAIL trong .env}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:?chưa đặt CLOUDFLARE_API_TOKEN trong .env}
+    volumes:
+      - ./deploy/Caddyfile.multi:/etc/caddy/Caddyfile:ro
+
+  web:
+    environment:
+      MULTI_TENANT: "1"
+      SERVER_IP: ${SERVER_IP:?chưa đặt SERVER_IP trong .env}

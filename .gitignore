@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+!.env.example
+
+# runtime data (content, messages, uploads)
+/data/
+
+# chứng chỉ và khoá riêng trên server
+/deploy/certs/

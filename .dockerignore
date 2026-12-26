@@ -1,0 +1,12 @@
+.git
+.next
+node_modules
+data
+deploy
+*.tsbuildinfo
+npm-debug.log*
+Dockerfile
+docker-compose*.yml
+# Không bao giờ đưa file bí mật vào image (Next sẽ copy .env vào bản standalone).
+.env*
+db

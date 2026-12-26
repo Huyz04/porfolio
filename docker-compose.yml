@@ -1,0 +1,78 @@
+# Portfolio cá nhân chạy thật trên VPS. Xem README, phần "Đưa lên VPS".
+#   cp .env.example .env   (rồi điền)
+#   docker compose up -d --build
+# Máy dev KHÔNG dùng file này.
+name: introduce
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      ROOT_DOMAIN: ${ROOT_DOMAIN:?chưa đặt ROOT_DOMAIN trong .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/certs:/etc/caddy/certs:ro # Cloudflare Origin Certificate
+      - caddy_data:/data # chứng chỉ SSL: phải giữ lại, nếu không sẽ đụng giới hạn của Let's Encrypt
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    logging: *logging
+
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_NAME: ${APP_NAME:-Introduce}
+    restart: unless-stopped
+    environment:
+      # Trong Compose, database luôn là service "db" (bỏ qua POSTGRES_HOST/PORT của .env).
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-introduce}
+      POSTGRES_USER: ${POSTGRES_USER:-introduce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?chưa đặt POSTGRES_PASSWORD trong .env}
+      ROOT_DOMAIN: ${ROOT_DOMAIN:?chưa đặt ROOT_DOMAIN trong .env}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAX_SITES_PER_USER: ${MAX_SITES_PER_USER:-3}
+      MAX_STORAGE_MB: ${MAX_STORAGE_MB:-100}
+    volumes:
+      - uploads:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-introduce}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?chưa đặt POSTGRES_PASSWORD trong .env}
+      POSTGRES_DB: ${POSTGRES_DB:-introduce}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: *logging
+
+volumes:
+  pgdata:
+  uploads:
+  caddy_data:
+  caddy_config:

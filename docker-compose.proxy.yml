@@ -1,0 +1,10 @@
+# Dùng khi VPS đã có reverse proxy (nginx, Traefik…) hoặc Cloudflare Tunnel đang phục vụ các app khác:
+# không chạy Caddy, chỉ mở web ở 127.0.0.1:${WEB_PORT}.
+#   docker compose -f docker-compose.yml -f docker-compose.proxy.yml up -d --build
+services:
+  caddy:
+    profiles: ["caddy"]
+
+  web:
+    ports:
+      - "127.0.0.1:${WEB_PORT:-3100}:3000"

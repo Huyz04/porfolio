@@ -1,0 +1,24 @@
+# Postgres cho môi trường dev. Cổng 5433 để không đụng PostgreSQL cài sẵn trên máy (5432).
+#   docker compose -f docker-compose.dev.yml up -d
+name: introduce-dev
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: introduce
+      POSTGRES_PASSWORD: introduce
+      POSTGRES_DB: introduce
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U introduce -d introduce"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:
