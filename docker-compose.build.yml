@@ -1,0 +1,12 @@
+# Chỉ dùng ở máy local để build và đẩy image (server dùng deploy/server/docker-compose.yml):
+#   docker compose -f docker-compose.build.yml build
+#   docker compose -f docker-compose.build.yml push
+name: portfolio-build
+
+services:
+  web:
+    image: huyz04/portfolio:latest
+    build:
+      context: .
+      platforms:
+        - linux/amd64

@@ -114,8 +114,8 @@ deploy/         Caddyfile và image Caddy
 Ở máy local:
 
 ```bash
-docker build --platform linux/amd64 -t huyz04/portfolio:latest .
-docker push huyz04/portfolio:latest
+docker compose -f docker-compose.build.yml build
+docker compose -f docker-compose.build.yml push
 ```
 
 Chép `deploy/server/` (gồm `docker-compose.yml` và `.env`) lên server. Điền `TUNNEL_TOKEN` vào `.env`, rồi:

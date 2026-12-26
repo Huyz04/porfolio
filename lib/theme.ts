@@ -16,7 +16,7 @@ export const DEFAULT_THEME: Theme = {
   color: "#5558ee",
   font: "modern",
   corners: "soft",
-  mode: "auto",
+  mode: "light",
   hero: "split",
 };
 
